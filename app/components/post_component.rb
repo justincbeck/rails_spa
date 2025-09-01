@@ -4,24 +4,20 @@ class PostComponent < ApplicationComponent
 
   erb_template <<-ERB
     <%= root_tag do %>
-      <%= form_with model: post, data: { turbo_frame: turbo_frame_id(post, :title) } do %>
-        <div style="position: relative;">
-          <%= turbo_frame_tag turbo_frame_id(post, :title) do %>
-            <%= link_to "", edit_post_path(post), style:"position: absolute; width:  100%; height: 100%" %>
+      <%= turbo_frame_tag turbo_frame_id(post, :current) do %>
+        <%= turbo_frame_tag turbo_frame_id(post, :title) do %>
+          <%= link_to edit_post_path(post), data: { turbo_frame: turbo_frame_id(post, :title) }, style: "display:block; text-decoration:none; color:inherit;" do %>
             <h1><%= post.title %></h1>
           <% end %>
-        </div>
-      <% end %>
+        <% end %>
 
-      <%= form_with model: post, data: { turbo_frame: turbo_frame_id(post, :body) } do %>
-        <div style="position: relative;">
-          <%= turbo_frame_tag turbo_frame_id(post, :body) do %>
-            <%= link_to "", edit_post_path(post), style: "position: absolute; width: 100%; height: 100%" %>
+        <%= turbo_frame_tag turbo_frame_id(post, :body) do %>
+          <%= link_to edit_post_path(post), data: { turbo_frame: turbo_frame_id(post, :body) }, style: "display:block; text-decoration:none; color:inherit;" do %>
             <p><%= post.body %></p>
           <% end %>
-        </div>
+        <% end %>
+        <%= button_to "Destroy this post", post, method: :delete %>
       <% end %>
-      <%= button_to "Destroy this post", post, method: :delete %>
     <% end %>
   ERB
 
