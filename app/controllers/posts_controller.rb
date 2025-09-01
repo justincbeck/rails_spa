@@ -1,6 +1,8 @@
 class PostsController < ApplicationController
   before_action :set_post, only: %i[ show edit update destroy ]
 
+  include TurboStreamable
+
   # GET /posts or /posts.json
   def index
     @posts = Post.all
@@ -23,10 +25,13 @@ class PostsController < ApplicationController
   def create
     @post = Post.new(post_params)
 
-    respond_to do |format|
-      if @post.save
-        format.turbo_stream
-      else
+    if @post.save
+      respond_with_turbo_stream(
+        turbo_stream.append("posts", PostComponent.new(@post)),
+        turbo_stream.replace("new_post", NewPostFormComponent.new)
+      )
+    else
+      respond_to do |format|
         format.html { render :new, status: :unprocessable_entity }
       end
     end
